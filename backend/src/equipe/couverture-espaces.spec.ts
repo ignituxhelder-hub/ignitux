@@ -75,6 +75,9 @@ const PUBLIQUES = new Set([
   // OAuth signé (HMAC, 10 minutes), comme pour Shopify ci-dessus.
   'PublicationsSocialesController.callback',
   'ReadinessController.ready',
+  // La case anti-robot en panne chez un visiteur qui n'a pas encore de compte :
+  // un code connu ou rien, limité par adresse, trié avant l'alerte.
+  'SignalementsController.inscription',
   'RolesController.catalogue',
   'UsersController.signup',
   // Le compteur de projets de la page d'accueil : un nombre arrondi, ou rien

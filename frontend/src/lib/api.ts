@@ -2667,6 +2667,20 @@ export const api = {
       body: JSON.stringify({ email, password, captchaToken, acceptCgu, cguVersion: CGU_VERSION }),
     }),
 
+  /**
+   * La case anti-robot de l'inscription a échoué chez le visiteur : on prévient
+   * le serveur, qui relaie l'alerte. Hors de `request` exprès : rien à mettre
+   * en file hors ligne, rien à afficher si l'envoi lui-même échoue.
+   */
+  signalerEchecAntiRobot: (code: string): void => {
+    void fetch(`${API_URL}/signalements/inscription`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+      keepalive: true,
+    }).catch(() => {});
+  },
+
   login: (email: string, password: string) =>
     request<{ accessToken: string; refreshToken: string; user: User }>('/auth/login', {
       method: 'POST',

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MailModule } from '../mail/mail.module.js';
 import { ReadinessController } from './readiness.controller.js';
 import { ReadinessService } from './readiness.service.js';
+import { SignalementsController, TriDesSignalements } from './signalements.controller.js';
 
 /**
  * Ce qui permet de savoir, depuis l'extérieur, si ce serveur va bien.
@@ -13,8 +14,9 @@ import { ReadinessService } from './readiness.service.js';
  */
 @Module({
   imports: [MailModule],
-  controllers: [ReadinessController],
-  providers: [ReadinessService],
+  controllers: [ReadinessController, SignalementsController],
+  // Une seule instance : le tri des signalements garde en mémoire ce qui est déjà parti.
+  providers: [ReadinessService, { provide: TriDesSignalements, useValue: new TriDesSignalements() }],
   exports: [ReadinessService],
 })
 export class ObservabilityModule {}

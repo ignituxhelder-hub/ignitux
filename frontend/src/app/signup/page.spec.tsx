@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/lib/auth';
 import { CGU_VERSION } from '@/lib/cgu';
 import { createRouterMock, mockFetchSequence } from '@/test-utils/mocks';
-import { TURNSTILE_CALLBACK_NAME } from '@/lib/turnstile';
+import { TURNSTILE_CALLBACK_NAME, TURNSTILE_ERROR_CALLBACK_NAME } from '@/lib/turnstile';
 import SignupPage from './page';
 
 const router = createRouterMock();
@@ -177,6 +177,78 @@ describe('SignupPage', () => {
 
     completeCaptcha();
     expect(screen.getByRole('button', { name: /créer mon compte/i })).toBeEnabled();
+  });
+
+  /**
+   * Le 07/11/2026, la case refusait le domaine ignitux.com (code 110200) :
+   * le bouton restait grisé sans un mot, et personne n'en savait rien.
+   */
+  describe('quand la case anti-robot tombe en panne', () => {
+    function panneCaptcha(code: string): unknown {
+      let rendu: unknown;
+      act(() => {
+        rendu = (window as unknown as Record<string, (c: string) => unknown>)[TURNSTILE_ERROR_CALLBACK_NAME](code);
+      });
+      return rendu;
+    }
+
+    it('dit que l’inscription est bloquée, avec le code, et prévient le serveur', async () => {
+      const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+      render(
+        <AuthProvider>
+          <SignupPage />
+        </AuthProvider>,
+      );
+
+      // Vrai : Turnstile ne relance pas l'erreur dans la console.
+      expect(panneCaptcha('110200')).toBe(true);
+
+      const alerte = screen.getByRole('alert');
+      expect(alerte).toHaveTextContent('La vérification anti-robot ne fonctionne pas');
+      expect(alerte).toHaveTextContent('(code 110200)');
+      expect(screen.getByRole('link', { name: 'contact@ignitux.com' })).toHaveAttribute(
+        'href',
+        'mailto:contact@ignitux.com',
+      );
+      await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+          expect.stringContaining('/signalements/inscription'),
+          expect.objectContaining({ method: 'POST', body: JSON.stringify({ code: '110200' }) }),
+        ),
+      );
+    });
+
+    it('ne prévient qu’une fois pour le même code', () => {
+      const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+      render(
+        <AuthProvider>
+          <SignupPage />
+        </AuthProvider>,
+      );
+
+      panneCaptcha('110200');
+      panneCaptcha('110200');
+
+      const signalements = fetchMock.mock.calls.filter(([url]) => String(url).includes('/signalements/'));
+      expect(signalements).toHaveLength(1);
+    });
+
+    it('se referme quand Turnstile finit par donner son jeton', () => {
+      vi.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+      render(
+        <AuthProvider>
+          <SignupPage />
+        </AuthProvider>,
+      );
+
+      panneCaptcha('600010');
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByLabelText(/j'ai lu et j'accepte/i));
+      completeCaptcha();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /créer mon compte/i })).toBeEnabled();
+    });
   });
 
   it('lie les CGU et la politique de confidentialité', () => {

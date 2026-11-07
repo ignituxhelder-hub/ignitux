@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import Script from 'next/script';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Brand } from '@/components/ignitux-mark';
-import { ApiError } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { TURNSTILE_CALLBACK_NAME } from '@/lib/turnstile';
+import { TURNSTILE_CALLBACK_NAME, TURNSTILE_ERROR_CALLBACK_NAME } from '@/lib/turnstile';
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function SignupPage() {
   const { signup } = useAuth();
@@ -18,17 +20,42 @@ export default function SignupPage() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Le code de la dernière panne de la case anti-robot, tant qu'elle dure.
+  const [captchaPanne, setCaptchaPanne] = useState<string | null>(null);
+  const pannesSignalees = useRef(new Set<string>());
 
-  // Le widget Cloudflare Turnstile appelle cette fonction par son nom (voir
-  // data-callback ci-dessous) une fois le défi résolu — il ne connaît rien
-  // de React, donc le pont passe par `window`.
+  /** La case anti-robot est en panne : on le dit, et on prévient — une fois par code. */
+  const signalerPanne = useCallback((code: string) => {
+    setCaptchaPanne(code);
+    if (pannesSignalees.current.has(code)) return;
+    pannesSignalees.current.add(code);
+    api.signalerEchecAntiRobot(code);
+  }, []);
+
+  // Le widget Cloudflare Turnstile appelle ces fonctions par leur nom (voir
+  // data-callback et data-error-callback ci-dessous) — il ne connaît rien de
+  // React, donc le pont passe par `window`.
   useEffect(() => {
-    const bridge = window as unknown as Record<string, ((token: string) => void) | undefined>;
-    bridge[TURNSTILE_CALLBACK_NAME] = setCaptchaToken;
+    const bridge = window as unknown as Record<string, ((valeur: string) => unknown) | undefined>;
+    bridge[TURNSTILE_CALLBACK_NAME] = (token: string) => {
+      setCaptchaToken(token);
+      setCaptchaPanne(null); // Turnstile réessaie seul : une panne passagère se referme ici.
+    };
+    bridge[TURNSTILE_ERROR_CALLBACK_NAME] = (code: string) => {
+      signalerPanne(String(code));
+      // Vrai : l'erreur est prise en charge, Turnstile ne la relance pas dans la console.
+      return true;
+    };
     return () => {
       delete bridge[TURNSTILE_CALLBACK_NAME];
+      delete bridge[TURNSTILE_ERROR_CALLBACK_NAME];
     };
-  }, []);
+  }, [signalerPanne]);
+
+  // Une clé absente du build ne fait pas d'erreur Turnstile lisible : on la repère soi-même.
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY && process.env.NODE_ENV === 'production') signalerPanne('cle-absente');
+  }, [signalerPanne]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -106,12 +133,29 @@ export default function SignupPage() {
             <Link href="/confidentialite">politique de confidentialité</Link>
           </label>
         </div>
-        <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+          strategy="afterInteractive"
+          onError={() => signalerPanne('script')}
+        />
         <div
           className="cf-turnstile"
-          data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          data-sitekey={TURNSTILE_SITE_KEY}
           data-callback={TURNSTILE_CALLBACK_NAME}
+          data-error-callback={TURNSTILE_ERROR_CALLBACK_NAME}
         />
+        {/* Avant, une panne de la case laissait le bouton grisé sans un mot. */}
+        {captchaPanne && (
+          <p className="error" role="alert">
+            La vérification anti-robot ne fonctionne pas pour l&apos;instant, donc
+            l&apos;inscription est bloquée. Nous sommes prévenus.{' '}
+            {captchaPanne === 'script'
+              ? 'Un bloqueur de publicités peut l’empêcher de se charger : essaie de le désactiver pour ce site, puis recharge la page.'
+              : 'Recharge la page dans quelques minutes.'}{' '}
+            Si ça continue, écris-nous à <a href="mailto:contact@ignitux.com">contact@ignitux.com</a>.{' '}
+            <span className="muted">(code {captchaPanne})</span>
+          </p>
+        )}
         <button
           className="primary"
           type="submit"
