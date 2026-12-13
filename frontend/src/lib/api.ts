@@ -1119,6 +1119,17 @@ export interface ChatMessage {
   project_id?: string | null;
 }
 
+export interface AssistantBriefing {
+  project: { id: string; title: string };
+  objective: string | null;
+  nextStep: {
+    title: string;
+    status: string | null;
+    dueDate: string | null;
+    source: 'task' | 'objective' | 'project';
+  };
+}
+
 export interface Concept {
   id: string;
   user_id: string;
@@ -3146,6 +3157,11 @@ export const api = {
 
   chatHistory: (token: string) =>
     request<ChatMessage[]>('/chat/messages', {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
+  assistantBriefing: (token: string) =>
+    request<AssistantBriefing | null>('/chat/briefing', {
       headers: { Authorization: `Bearer ${token}` },
     }),
 

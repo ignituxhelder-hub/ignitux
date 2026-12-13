@@ -48,8 +48,11 @@ réglementaire fiable avant tout code, pour ne pas présenter du contenu légal 
 
 ## Offline First
 
-Le système doit à terme fonctionner sans connexion, puis se synchroniser au retour de la connexion.
-**Vision future, pas une condition du MVP** — explicitement écarté du périmètre actuel (voir
-[`status.md`](status.md)) : c'est un chantier d'architecture lourd (stockage local, résolution de
-conflits de synchronisation) qui n'a de sens qu'une fois le produit de base validé par de vrais
-utilisateurs.
+La première couche est en place : les pages déjà visitées peuvent se rouvrir sans réseau, une page
+hors ligne explique les limites, les lectures API sont datées et les écritures prévues pour la file
+attendent le retour de la connexion. La connexion, les analyses et les autres opérations serveur
+ne fonctionnent pas hors ligne.
+
+La vision complète reste à construire : copie locale des données utiles, synchronisation au retour
+du réseau et résolution explicite des conflits. Voir [`status.md`](status.md) pour le périmètre
+actuel et ses contrôles.

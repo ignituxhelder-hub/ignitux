@@ -16,12 +16,20 @@ describe('ChatService', () => {
       findMany: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
     };
+    projects: { findMany: ReturnType<typeof vi.fn> };
+    tasks: { findMany: ReturnType<typeof vi.fn> };
+    memories: { findFirst: ReturnType<typeof vi.fn> };
   };
   let claude: { converseWithTools: ReturnType<typeof vi.fn> };
   let iginiTools: { execute: ReturnType<typeof vi.fn>; projectContext: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
-    prisma = { chat_messages: { create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() } };
+    prisma = {
+      chat_messages: { create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+      projects: { findMany: vi.fn() },
+      tasks: { findMany: vi.fn() },
+      memories: { findFirst: vi.fn() },
+    };
     claude = { converseWithTools: vi.fn() };
     iginiTools = { execute: vi.fn(), projectContext: vi.fn() };
 
@@ -349,6 +357,72 @@ describe('ChatService', () => {
         { id: 'm1', role: 'user', content: 'Ancien' },
         { id: 'm2', role: 'igini', content: 'Récent' },
       ]);
+    });
+  });
+
+  describe('briefing', () => {
+    it('ne propose rien sans projet actif', async () => {
+      prisma.projects.findMany.mockResolvedValue([]);
+
+      await expect(service.briefing('u1')).resolves.toBeNull();
+      expect(prisma.tasks.findMany).not.toHaveBeenCalled();
+      expect(prisma.memories.findFirst).not.toHaveBeenCalled();
+      expect(claude.converseWithTools).not.toHaveBeenCalled();
+    });
+
+    it('reprend une tâche en cours et préfère l’objectif du projet à l’objectif personnel', async () => {
+      const autreProjet = '22222222-2222-4222-8222-222222222222';
+      prisma.projects.findMany.mockResolvedValue([
+        { id: PROJET, title: 'Boulangerie', updated_at: new Date('2026-12-01'), created_at: new Date('2026-01-01') },
+        { id: autreProjet, title: 'Boutique', updated_at: new Date('2026-11-01'), created_at: new Date('2026-01-02') },
+      ]);
+      prisma.tasks.findMany.mockResolvedValue([
+        {
+          id: 't1', project_id: autreProjet, title: 'Tâche échue', status: 'pending',
+          due_date: new Date('2026-01-01'), created_at: new Date('2026-01-01'),
+        },
+        {
+          id: 't2', project_id: PROJET, title: 'Valider le local', status: 'in_progress',
+          due_date: new Date('2027-01-01'), created_at: new Date('2026-02-01'),
+        },
+      ]);
+      prisma.memories.findFirst
+        .mockResolvedValueOnce({ content: 'Ouvrir en centre-ville.' })
+        .mockResolvedValueOnce({ content: 'Créer une entreprise durable.' });
+
+      await expect(service.briefing('u1')).resolves.toEqual({
+        project: { id: PROJET, title: 'Boulangerie' },
+        objective: 'Ouvrir en centre-ville.',
+        nextStep: {
+          title: 'Valider le local', status: 'in_progress', dueDate: '2027-01-01T00:00:00.000Z', source: 'task',
+        },
+      });
+      expect(prisma.projects.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { owner_id: 'u1', archived_at: null } }),
+      );
+      expect(prisma.memories.findFirst).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ where: { user_id: 'u1', project_id: PROJET, category: 'objectif' } }),
+      );
+      expect(prisma.memories.findFirst).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ where: { user_id: 'u1', project_id: null, category: 'objectif' } }),
+      );
+      expect(claude.converseWithTools).not.toHaveBeenCalled();
+    });
+
+    it('propose de définir un objectif sans fabriquer de tâche', async () => {
+      prisma.projects.findMany.mockResolvedValue([
+        { id: PROJET, title: 'Boulangerie', updated_at: null, created_at: new Date('2026-01-01') },
+      ]);
+      prisma.tasks.findMany.mockResolvedValue([]);
+      prisma.memories.findFirst.mockResolvedValue(null);
+
+      await expect(service.briefing('u1')).resolves.toMatchObject({
+        project: { id: PROJET, title: 'Boulangerie' },
+        objective: null,
+        nextStep: { title: 'Préciser l’objectif principal de ce projet', source: 'project' },
+      });
     });
   });
 });

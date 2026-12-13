@@ -72,11 +72,14 @@ Même instance Supabase, donc données isolées mais pas infrastructure. Voir `d
 
 ## Partiel
 
-- **Offline First (article 16)** — la file d'écriture et le cache de lecture daté existent et sont
-  solides ; les données déjà chargées restent consultables hors ligne et les écritures sont mises
-  en file. Mais **l'application ne démarre pas hors ligne** : il n'y a pas de service worker, et
-  il n'y en aura pas tant qu'aucune vérification navigateur réelle n'est possible. L'article reste
-  donc marqué « énoncé », ce qui est la formulation honnête.
+- **Offline First (article 16)** — le service worker garde les pages déjà visitées et leurs
+  ressources statiques, puis affiche un écran Ignitux autonome pour une page jamais visitée. Le
+  script navigateur `scripts/hors-ligne.mjs` vérifie le démarrage, le cache et le retour du réseau;
+  quand l'API est disponible, il vérifie aussi l'absence de données personnelles dans les pages
+  mises en cache. La file d'écriture et le cache de lecture daté restent séparés : ils gardent
+  respectivement les écritures en attente et les réponses API consultées. Connexion, analyses et
+  opérations qui demandent le serveur restent indisponibles hors ligne. Ce n'est pas encore une
+  copie locale complète avec synchronisation et résolution de conflits.
 - **Knowledge graph** — visualisation SVG réelle, mais alimentation manuelle ; l'auto-liaison par
   mot-clé reste une heuristique, pas une extraction sémantique.
 - **Vérification d'email** — un compte non vérifié reste pleinement utilisable. Choix délibéré
@@ -100,16 +103,13 @@ Chacun de ces points attend une réponse précise — la question exacte est dan
   dangereux.
 - **Marketplace avec transactions** — sortirait du cadre actuel (KYC, DSP2).
 
-## Ce qui n'a jamais été vérifié
+## Ce qui reste à vérifier visuellement
 
-**Rien de ce qui a été construit depuis le 19/09 n'a été regardé dans un navigateur.** Les tests
-couvrent la logique, les routes, les refus, les cascades, le contraste des couleurs et la
-structure du balisage — pas le rendu réel sur un écran, encore moins sur un téléphone. C'est à
-cela que sert la session avec les deux testeurs.
+Le pipeline vérifie les parcours navigateur et l'ouverture hors ligne sur Chromium. Il reste à
+faire une revue visuelle de la production dans un navigateur réel, puis une passe sur téléphone et
+tablette : les tests automatisés ne remplacent pas ces vérifications d'affichage et d'usage.
 
 ## Hors scope, par choix assumé (pas un oubli)
 
 - **Scores fabriqués** — un score renvoie `null` plutôt qu'un chiffre inventé sans donnée réelle.
-- **Service worker** — voir « Partiel » ci-dessus : c'est une limite de vérification, pas un
-  désintérêt.
 - **Déploiement mobile natif** — non commencé; la PWA web est en ligne et installable.

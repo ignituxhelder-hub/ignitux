@@ -12,6 +12,7 @@ import {
   type ApplicationCategorie,
   type ApplicationPrevue,
   type ApplicationVue,
+  type AssistantBriefing,
   type ChoixBureau,
   type Lanceur,
 } from '@/lib/api';
@@ -326,6 +327,7 @@ export default function LanceurPage() {
   // `null` tant qu'on ne sait pas — et si la liste ne répond pas : la carte
   // du premier projet ne s'affiche que sur une réponse vide, jamais au jugé.
   const [sansProjet, setSansProjet] = useState<boolean | null>(null);
+  const [reprise, setReprise] = useState<AssistantBriefing | null>(null);
   const [occupe, setOccupe] = useState<string | null>(null);
   const [erreurRangement, setErreurRangement] = useState<string | null>(null);
   const [dossierOuvert, setDossierOuvert] = useState<DossierOuvert>(null);
@@ -387,6 +389,27 @@ export default function LanceurPage() {
       annule = true;
     };
   }, [isReady, token]);
+
+  // Repère de reprise sans appel IA : les tâches et objectifs déjà enregistrés
+  // suffisent à suggérer où continuer. Rien n'est lancé ni facturé au chargement.
+  useEffect(() => {
+    if (!isReady || !token || courant) {
+      setReprise(null);
+      return;
+    }
+    let annule = false;
+    api
+      .assistantBriefing(token)
+      .then((briefing) => {
+        if (!annule) setReprise(briefing);
+      })
+      .catch(() => {
+        if (!annule) setReprise(null);
+      });
+    return () => {
+      annule = true;
+    };
+  }, [isReady, token, courant]);
 
   // Mes projets reste seul en vue : c'est le point de départ de tout le
   // reste. Le reste des applications, les réglages qui ne sont pas
@@ -563,6 +586,33 @@ export default function LanceurPage() {
 
       {lanceur && (
         <>
+          {reprise && !rangement && !dossierOuvert && !courant && (
+            <section aria-labelledby="reprise-igini-titre" className="widget-igini">
+              <h2 id="reprise-igini-titre" className="launcher-eyebrow">
+                <strong style={{ color: 'var(--accent)' }}>Pour reprendre</strong>
+              </h2>
+              <div className="widget-igini__ligne">
+                <div className="widget-igini__texte">
+                  <p className="suggestion__nom">{reprise.project.title}</p>
+                  {reprise.objective && (
+                    <p className="muted" style={{ margin: '0 0 0.35rem' }}>
+                      <strong>Objectif gardé en mémoire :</strong> {reprise.objective}
+                    </p>
+                  )}
+                  <p className="muted" style={{ margin: 0 }}>
+                    <strong>Prochaine étape :</strong> {reprise.nextStep.title}
+                  </p>
+                </div>
+                <Link className="secondary" href={`/projects/${reprise.project.id}`}>
+                  Reprendre ce projet
+                </Link>
+              </div>
+              <small className="muted">
+                Repère fondé sur tes tâches et objectifs enregistrés. Rien ne se lance sans ton choix.
+              </small>
+            </section>
+          )}
+
           {lanceur.suggestions.length > 0 && !rangement && !dossierOuvert && !courant && (
             <section aria-labelledby="suggestions-titre" className="widget-igini">
               <h2 id="suggestions-titre" className="launcher-eyebrow">

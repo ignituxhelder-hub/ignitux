@@ -23,6 +23,27 @@ import { IginiToolsService } from './igini-tools.service.js';
  */
 export const CHAT_HISTORY_WINDOW = 20;
 
+const PRIORITE_TACHE_REPRISE: Record<string, number> = {
+  in_progress: 0,
+  blocked: 1,
+  pending: 2,
+};
+
+function comparerTachesDeReprise(
+  gauche: { status: string; due_date: Date | null; created_at: Date | null },
+  droite: { status: string; due_date: Date | null; created_at: Date | null },
+): number {
+  const priorite =
+    (PRIORITE_TACHE_REPRISE[gauche.status] ?? 3) - (PRIORITE_TACHE_REPRISE[droite.status] ?? 3);
+  if (priorite !== 0) return priorite;
+
+  const echeanceGauche = gauche.due_date?.getTime() ?? Number.POSITIVE_INFINITY;
+  const echeanceDroite = droite.due_date?.getTime() ?? Number.POSITIVE_INFINITY;
+  if (echeanceGauche !== echeanceDroite) return echeanceGauche - echeanceDroite;
+
+  return (gauche.created_at?.getTime() ?? 0) - (droite.created_at?.getTime() ?? 0);
+}
+
 const CONTEXTE_MARKER_RE = /\n?\[\[contexte: [0-9a-f-]{36}\]\]/gi;
 
 function echapperTexteContexte(contexte: string): string {
@@ -195,5 +216,70 @@ export class ChatService {
       take: limit,
     });
     return messages.reverse();
+  }
+
+  /**
+   * Repère de reprise du bureau, sans appel IA ni action déclenchée.
+   * Il ne regarde que les projets actifs dont la personne est propriétaire,
+   * puis s'appuie sur une tâche ouverte et un objectif déjà enregistré.
+   */
+  async briefing(userId: string) {
+    const projects = await this.prisma.projects.findMany({
+      where: { owner_id: userId, archived_at: null },
+      select: { id: true, title: true },
+      orderBy: { updated_at: 'desc' },
+    });
+    if (projects.length === 0) return null;
+
+    const projectIds = projects.map((project) => project.id);
+    const tasks = await this.prisma.tasks.findMany({
+      where: { project_id: { in: projectIds }, status: { not: 'done' } },
+      select: {
+        id: true,
+        project_id: true,
+        title: true,
+        status: true,
+        due_date: true,
+        created_at: true,
+      },
+      orderBy: { created_at: 'asc' },
+    });
+    tasks.sort(comparerTachesDeReprise);
+
+    const task = tasks[0];
+    const project = projects.find((candidate) => candidate.id === task?.project_id) ?? projects[0];
+    const [objectifProjet, objectifPersonnel] = await Promise.all([
+      this.prisma.memories.findFirst({
+        where: { user_id: userId, project_id: project.id, category: 'objectif' },
+        select: { content: true },
+        orderBy: { created_at: 'desc' },
+      }),
+      this.prisma.memories.findFirst({
+        where: { user_id: userId, project_id: null, category: 'objectif' },
+        select: { content: true },
+        orderBy: { created_at: 'desc' },
+      }),
+    ]);
+    const objectif = objectifProjet?.content ?? objectifPersonnel?.content ?? null;
+
+    return {
+      project: { id: project.id, title: project.title },
+      objective: objectif?.slice(0, 280) ?? null,
+      nextStep: task
+        ? {
+            title: task.title,
+            status: task.status,
+            dueDate: task.due_date?.toISOString() ?? null,
+            source: 'task' as const,
+          }
+        : {
+            title: objectif
+              ? `Choisir une action pour avancer vers « ${objectif.slice(0, 120)} »`
+              : 'Préciser l’objectif principal de ce projet',
+            status: null,
+            dueDate: null,
+            source: objectif ? ('objective' as const) : ('project' as const),
+          },
+    };
   }
 }

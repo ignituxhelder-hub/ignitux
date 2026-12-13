@@ -10,8 +10,9 @@ import type { TaskAssignee, TaskStatus } from './task-status.js';
  * suivables, dans l'esprit de l'autonomie supervisée : IGINI peut proposer
  * des tâches, l'humain reste toujours celui qui valide et fait avancer leur
  * statut. Il n'y a pas ici de moteur d'automatisation qui exécute des tâches
- * tout seul — IGINI n'a aucune action concrète à déclencher pour l'instant,
- * ce serait mentir que de le prétendre.
+ * tout seul. Le moteur déterministe d'automatisation synchronise les tâches
+ * et concepts avec l'avancement, mais ne réalise aucune tâche dans le monde
+ * réel et ne lance pas de générateur IA sans confirmation.
  */
 @Injectable()
 export class WorkflowService {

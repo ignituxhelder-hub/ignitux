@@ -269,10 +269,14 @@ de la bêta actuelle. Le plan est dans [`ignitux-os.md`](ignitux-os.md).
 
 **État vérifié le 13/12/2026 :** les routes de renouvellement de session,
 le préfixe d'API `/v1`, le catalogue et le lanceur sont en place. Le chat
-Assistant Pro fonctionne avec le contexte du projet; la personne peut
-consulter et oublier ses souvenirs depuis son profil.
+Assistant Pro est accessible depuis le bureau et les applications; il
+utilise le projet sélectionné, ses tâches ouvertes et les souvenirs utiles.
+Le bureau montre aussi un repère de reprise fondé sur les tâches et objectifs
+enregistrés. La personne peut consulter et oublier ses souvenirs depuis son
+profil.
 
-**Suite, dans l'ordre :** onboarding guidé en cinq étapes; assistant IGINI
-global et suggestions proactives; portée entreprise et cycle de vie de la
-mémoire; entreprises et adhésions avec migration contrôlée des données
+**Suite, dans l'ordre :** relier les repères de reprise IGINI aux préférences
+et à plusieurs projets; réunir l'onboarding existant en un parcours guidé de
+cinq étapes; étendre la mémoire à l'entreprise et gérer son cycle de vie;
+concevoir entreprises et adhésions avec migration contrôlée des données
 financières; client mobile selon les besoins des testeurs.

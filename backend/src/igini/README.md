@@ -41,9 +41,11 @@ de signal réel, le moteur renvoie `null` ou une valeur neutre plutôt qu'un chi
   `createBuildPlanForOwner`, `createFinancingPlanForOwner`, `createDevelopmentPlanForOwner`,
   `createTransmissionPlanForOwner`) appellent tous `WorkflowService.createTasksFromSuggestions`
   pour transformer ce que l'IA suggère (prochaines étapes, jalons, pistes de financement, leviers
-  de croissance, check-list de transmissibilité) en tâches réelles. **Il n'y a pas de moteur
-  d'automatisation qui exécute ces tâches tout seul** — IGINI n'a aucune action concrète à
-  déclencher pour l'instant, ce serait mentir que de le prétendre.
+  de croissance, check-list de transmissibilité) en tâches réelles. Le moteur d'automatisation
+  déterministe (`automation/`) peut aussi ouvrir les tâches des étapes encore vierges quand la
+  personne le lance, fermer celles d'étapes achevées et relier des concepts par mots communs. Il
+  journalise chaque exécution et ne fait aucun appel IA. Il ne réalise pas les tâches dans le monde
+  réel et ne lance pas de générateur payant sans le geste explicite de la personne.
 - **Score** (`scoring/`) — `GET /projects/:projectId/scores` et
   `GET /projects/:projectId/scores/historique` (jusqu'à 90 jours, un point par relevé quotidien,
   sans interpolation). Un tableau de bord dérivé des

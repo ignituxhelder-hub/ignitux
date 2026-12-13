@@ -79,6 +79,7 @@ const LANCEUR = {
 function routes(overrides: Record<string, { status: number; body: unknown }> = {}) {
   return {
     'GET /me/applications': { status: 200, body: LANCEUR },
+    'GET /chat/briefing': { status: 200, body: null },
     'GET /roles/moi': {
       status: 200,
       body: { roles: ['entrepreneur'], activeRole: 'entrepreneur', suggestions: [], catalogue: [] },
@@ -159,6 +160,31 @@ describe('LanceurPage', () => {
       afficher();
       expect(await screen.findByText(/garde la trace des personnes/)).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Ouvrir Relations' })).toHaveAttribute('href', '/crm');
+    });
+
+    it('montre une reprise fondée sur un objectif et une tâche enregistrés', async () => {
+      mockApiRoutes(
+        routes({
+          'GET /chat/briefing': {
+            status: 200,
+            body: {
+              project: { id: 'p1', title: 'Boulangerie' },
+              objective: 'Ouvrir avant le printemps.',
+              nextStep: { title: 'Valider le local', status: 'in_progress', dueDate: null, source: 'task' },
+            },
+          },
+        }),
+      );
+      afficher();
+
+      const carte = (await screen.findByRole('heading', { name: 'Pour reprendre' })).closest('section') as HTMLElement;
+      expect(within(carte).getByText(/Ouvrir avant le printemps/)).toBeInTheDocument();
+      expect(within(carte).getByText(/Valider le local/)).toBeInTheDocument();
+      expect(within(carte).getByRole('link', { name: 'Reprendre ce projet' })).toHaveAttribute(
+        'href',
+        '/projects/p1',
+      );
+      expect(within(carte).getByText(/Rien ne se lance sans ton choix/)).toBeInTheDocument();
     });
 
     it('met Profil sur le bureau, et le reste des réglages dans le dossier', async () => {

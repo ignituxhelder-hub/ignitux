@@ -28,4 +28,9 @@ export class ChatController {
     const valide = parsed !== undefined && Number.isInteger(parsed) && parsed > 0;
     return this.chatService.history(user.id, valide ? parsed : undefined);
   }
+
+  @Get('briefing')
+  briefing(@CurrentUser() user: AuthenticatedUser) {
+    return this.chatService.briefing(user.id);
+  }
 }

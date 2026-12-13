@@ -88,10 +88,10 @@ Trois éléments de la vision sont **déjà construits** :
 
 | Dimension | Aujourd'hui | Vision 2.0 |
 |---|---|---|
-| Point d'entrée | Le projet | IGINI |
+| Point d'entrée | Le bureau IGNITUX, avec accès à IGINI depuis le bureau et les applications | IGINI |
 | Navigation | Menu fixe, tout visible | Applications débloquées progressivement |
-| IGINI | 5 générateurs et un chat outillé avec contexte de projet; pas encore d'assistant global ni de suggestions proactives | Assistant permanent, proactif, qui garde le contexte |
-| Mémoire | 6 valeurs (`objectif`, `decision`, `preference`, `learning`, `fact`, `error`), utilisées par le chat IGINI; la personne consulte et oublie ses souvenirs depuis son profil | Portée entreprise, expiration et remplacement des souvenirs |
+| IGINI | 5 générateurs, chat global outillé, contexte projet (tâches et mémoire) et repère de reprise au bureau fondé sur objectifs et tâches enregistrés | Continuité plus proactive entre plusieurs projets, portée entreprise et historique mieux géré |
+| Mémoire | 6 catégories, consultables et supprimables depuis le profil; les objectifs et souvenirs utiles alimentent le chat quand un projet est sélectionné | Portée entreprise, expiration et remplacement des souvenirs |
 | Modules métier | Fixes, toujours listés (CRM, facturation…) | Activables/masquables selon rôle, secteur, pays, progression |
 | Secteurs couverts | Génériques (tout entrepreneur) | + Immobilier, Véhicules, Publicité |
 | Plateformes | Web seul (Next.js) | Web + Android + iOS + Windows |
@@ -132,9 +132,9 @@ atteint ce qui existe déjà en base.
   (`/crm`, `/comptabilite`…) → doit devenir pilotée par des données (un
   catalogue d'applications + des règles d'activation), pas par des liens
   fixes dans un menu.
-- **L'onboarding** : aujourd'hui `/signup` puis directement un projet →
-  doit devenir le flux en 5 étapes du point 3 de la vision (qui es-tu /
-  contexte / analyse IGINI / parcours / déblocage progressif).
+- **L'onboarding** : aujourd'hui `/signup`, choix des rôles, premier projet,
+  puis analyse IGINI et guide du projet. Le parcours est déjà guidé par ces
+  écrans; il manque encore un seul flux de cinq étapes qui relie ces moments.
 - **L'accès aux modules métier** : `/crm`, `/facturation`,
   `/comptabilite`, `/banque` restent des pages, mais leur visibilité se
   déplace de « toujours affiché » vers « affiché seulement si
@@ -219,14 +219,17 @@ correspondent plus au dépôt actuel :
   en place. Toutes les routes API sont également accessibles sous `/v1/`;
   les anciens chemins restent actifs pour garder les clients existants
   compatibles.
-- **Lanceur web et installation PWA** : en place. L'onboarding guidé en
-  cinq étapes reste à construire; l'inscription conduit actuellement au
-  choix des rôles puis au premier projet.
-- **IGINI** : le chat Assistant Pro comprend le contexte d'un projet et
-  ses actions; la personne peut consulter et oublier les souvenirs depuis
-  son profil. Il reste à rendre l'assistant accessible globalement, à
-  étendre la portée de la mémoire à l'entreprise et à proposer des suivis
-  proactifs.
+- **Lanceur web et installation PWA** : en place, avec service worker et
+  démarrage des pages déjà visitées hors ligne. L'onboarding passe par le
+  choix des rôles, la création du premier projet, puis l'analyse et le guide
+  du projet; un parcours unique en cinq étapes reste à construire.
+- **IGINI / Assistant Pro** : le chat est accessible depuis le bureau et les
+  applications; il prend en compte le projet sélectionné, ses tâches ouvertes
+  et les souvenirs utiles. Le bureau propose maintenant un repère de reprise
+  à partir d'une tâche ou d'un objectif enregistré, sans appel IA, dépense
+  ni action automatique. La personne peut consulter et oublier ses souvenirs
+  depuis son profil. La portée entreprise et le suivi plus proactif restent
+  à étendre.
 - **Sessions** : les routes serveur de renouvellement et de déconnexion
   existent. Le navigateur n'utilise pas encore le renouvellement
   automatiquement; son jeton d'accès garde donc sa durée actuelle.
@@ -236,10 +239,11 @@ correspondent plus au dépôt actuel :
   chantier distinct avec contrôles d'écart avant tout changement de
   propriétaire.
 
-La prochaine étape produit à faible risque est l'onboarding guidé. Le
-modèle entreprise reste la priorité architecturale, mais demande une
-conception de migration et des vérifications spécifiques aux données
-financières.
+La prochaine étape produit à faible risque est de relier le repère de
+reprise aux préférences de la personne et à plusieurs projets, en gardant
+les suggestions explicables et sans action automatique. Le modèle entreprise
+reste la priorité architecturale, mais demande une conception de migration
+et des vérifications spécifiques aux données financières.
 
 Ce sont des ordres de grandeur, pas des engagements — chaque phase peut
 se découper davantage si besoin de jalons plus courts.
