@@ -119,7 +119,7 @@ describe('MemoryService', () => {
   });
 
   describe('search', () => {
-    it('sans projectId, filtre par utilisateur (souvenirs personnels)', async () => {
+    it('sans projectId, liste les souvenirs de l’appelant', async () => {
       prisma.memories.findMany.mockResolvedValue([]);
 
       await service.search('u1');

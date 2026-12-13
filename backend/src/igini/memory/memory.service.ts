@@ -90,12 +90,12 @@ export class MemoryService {
   }
 
   /**
-   * Sans projectId : uniquement les souvenirs personnels de l'appelant (rien
-   * à vérifier, c'est intrinsèquement privé). Avec projectId : les souvenirs
-   * de CE projet quel qu'en soit l'auteur, dès lors que l'appelant y a accès
-   * (propriétaire ou collaborateur) — pas seulement les siens, sinon un
-   * collaborateur ne verrait jamais les souvenirs du propriétaire liés au
-   * projet partagé, ce qui viderait le moteur Mémoire de son intérêt pour lui.
+   * Sans projectId : tous les souvenirs écrits par l'appelant, personnels ou
+   * liés à ses projets (rien à vérifier, ils lui appartiennent). Avec
+   * projectId : les souvenirs de CE projet quel qu'en soit l'auteur, dès lors
+   * que l'appelant y a accès (propriétaire ou collaborateur) — pas seulement
+   * les siens, sinon un collaborateur ne verrait jamais les souvenirs du
+   * propriétaire liés au projet partagé, ce qui viderait le moteur Mémoire.
    *
    * La recherche textuelle exige que TOUS les mots de la requête soient
    * présents, chacun pouvant se trouver n'importe où. « client fidèle »

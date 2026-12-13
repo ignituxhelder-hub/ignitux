@@ -73,6 +73,16 @@ describe('api', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
+  it('liste les souvenirs de la personne sans demander un projet', async () => {
+    mockFetchOnce(200, []);
+
+    await api.listMemories('token');
+
+    const [url, options] = vi.mocked(global.fetch).mock.calls[0];
+    expect(new URL(String(url)).pathname).toBe('/memory');
+    expect(options?.headers).toMatchObject({ Authorization: 'Bearer token' });
+  });
+
   describe('identité', () => {
     it('récupère une face de document en binaire, avec le jeton', async () => {
       const blob = new Blob([new Uint8Array([0x89, 0x50])], { type: 'image/png' });

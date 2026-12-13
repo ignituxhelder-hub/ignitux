@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Brand } from '@/components/ignitux-mark';
 import { Champ } from '@/components/champs-profil';
 import { cvAEnvoyer, EditeurCv } from '@/components/editeur-cv';
+import { MemoiresPersonnelles } from '@/components/memoires-personnelles';
 import { api, ApiError, type Cv, type ProfileValues, type ProfileView } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -172,6 +173,8 @@ export default function InformationsProfilPage() {
               {enCours ? 'Enregistrement…' : 'Enregistrer'}
             </button>
           </form>
+
+          <MemoiresPersonnelles token={token} />
 
           {cv && (
             <form className="card" onSubmit={enregistrerCv} style={{ marginTop: '1.5rem' }}>

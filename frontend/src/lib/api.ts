@@ -3109,14 +3109,16 @@ export const api = {
 
   listMemories: (
     token: string,
-    projectId: string,
+    projectId?: string,
     filters: { query?: string; category?: MemoryCategory; tags?: string[] } = {},
   ) => {
-    const params = new URLSearchParams({ projectId });
+    const params = new URLSearchParams();
+    if (projectId) params.set('projectId', projectId);
     if (filters.query) params.set('q', filters.query);
     if (filters.category) params.set('category', filters.category);
     if (filters.tags?.length) params.set('tags', filters.tags.join(','));
-    return request<Memory[]>(`/memory?${params.toString()}`, {
+    const query = params.toString();
+    return request<Memory[]>(`/memory${query ? `?${query}` : ''}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
   },

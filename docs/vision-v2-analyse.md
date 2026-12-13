@@ -91,7 +91,7 @@ Trois éléments de la vision sont **déjà construits** :
 | Point d'entrée | Le projet | IGINI |
 | Navigation | Menu fixe, tout visible | Applications débloquées progressivement |
 | IGINI | 5 générateurs, appelés à la demande, aucun état conversationnel | Assistant permanent, proactif, qui garde le contexte |
-| Mémoire | 6 valeurs (`objectif`, `decision`, `preference`, `learning`, `fact`, `error`), dont les objectifs et souvenirs du projet sont inclus dans le contexte du chat IGINI | Portée entreprise, oubli et mémoire long terme étendue |
+| Mémoire | 6 valeurs (`objectif`, `decision`, `preference`, `learning`, `fact`, `error`), utilisées par le chat IGINI; la personne consulte et oublie ses souvenirs depuis son profil | Portée entreprise, expiration et remplacement des souvenirs |
 | Modules métier | Fixes, toujours listés (CRM, facturation…) | Activables/masquables selon rôle, secteur, pays, progression |
 | Secteurs couverts | Génériques (tout entrepreneur) | + Immobilier, Véhicules, Publicité |
 | Plateformes | Web seul (Next.js) | Web + Android + iOS + Windows |
@@ -165,7 +165,7 @@ table ni un module :
 | e | « App launcher » frontend | Écran d'accueil façon smartphone, remplace le menu fixe |
 | f | Nouvel onboarding multi-étapes | Le flux en 5 étapes du point 3, avant ou en complément de `/journey` actuel |
 | g | IGINI conversationnel | Nouveau module : table de conversation/messages, moteur de contexte qui agrège projets + profil + historique + mémoire |
-| h | Mémoire long terme étendue | `objectif` est ajouté et relu dans le contexte du projet du chat; la portée entreprise et la gestion du cycle de vie restent à faire |
+| h | Mémoire long terme étendue | `objectif` est ajouté et relu dans le contexte du projet du chat; la personne peut consulter et oublier ses souvenirs depuis son profil; portée entreprise et gestion du cycle de vie restent à faire |
 | i | Module **Immobilier** — architecture seule | Table de besoins (type de bien, budget, localisation, statut), aucune intégration tierce pour l'instant |
 | j | Module **Véhicules** — architecture seule | Même logique (type, usage, budget) |
 | k | Module **Publicité** — architecture seule | Campagnes, contenu, suivi — sans connexion aux réseaux sociaux pour l'instant |
