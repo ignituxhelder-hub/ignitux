@@ -116,7 +116,7 @@ describe('ChatService', () => {
       expect(prisma.chat_messages.create).toHaveBeenNthCalledWith(2, {
         data: { user_id: 'u1', role: 'igini', content: `Voici la suite.\n[[contexte: ${PROJET}]]` },
       });
-      expect(result.project_id).toBe(PROJET);
+      expect(result).toHaveProperty('project_id', PROJET);
     });
 
     it('échappe les balises présentes dans les données du projet avant de les inclure au prompt', async () => {
