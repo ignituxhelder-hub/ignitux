@@ -19,6 +19,14 @@ describe('SendChatMessageDto — la confirmation structurée', () => {
     expect(await erreurs({ content: 'Salut' })).toHaveLength(0);
   });
 
+  it('accepte un identifiant de projet valide pour le contexte du chat', async () => {
+    expect(await erreurs({ content: 'Aide-moi', projectId: PROJET })).toHaveLength(0);
+  });
+
+  it('refuse un identifiant de projet invalide', async () => {
+    expect(await erreurs({ content: 'Aide-moi', projectId: 'p1' })).not.toHaveLength(0);
+  });
+
   it('accepte la confirmation du bouton : outil payant, projet, crédits', async () => {
     expect(
       await erreurs({ content: 'Oui, je confirme.', confirmation: { outil: 'analyser', projectId: PROJET, credits: 4 } }),

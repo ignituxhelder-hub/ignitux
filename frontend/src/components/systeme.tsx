@@ -40,6 +40,7 @@ import {
  */
 export function Systeme({ children }: { children: ReactNode }) {
   const chemin = usePathname() ?? '';
+  const projectIdDuChemin = /^\/projects\/([^/]+)(?:\/|$)/.exec(chemin)?.[1];
   const router = useRouter();
   const { token, isReady, user } = useAuth();
   const { espaces, courant, message, choisir, effacerMessage } = useEspace();
@@ -268,7 +269,7 @@ export function Systeme({ children }: { children: ReactNode }) {
         </button>
       )}
 
-      {chatOuvert && <ChatIgini onClose={() => setChatOuvert(false)} />}
+      {chatOuvert && <ChatIgini initialProjectId={projectIdDuChemin} onClose={() => setChatOuvert(false)} />}
     </>
   );
 }

@@ -6,10 +6,10 @@ import { ChatIgini, extraireConfirmation, extraireMarqueurs } from './chat-igini
 
 const PROJET = '11111111-1111-4111-8111-111111111111';
 
-function afficher(onClose = vi.fn()) {
+function afficher(onClose = vi.fn(), initialProjectId?: string) {
   return render(
     <AuthProvider>
-      <ChatIgini onClose={onClose} />
+      <ChatIgini onClose={onClose} initialProjectId={initialProjectId} />
     </AuthProvider>,
   );
 }
@@ -31,6 +31,56 @@ describe('ChatIgini', () => {
     afficher();
 
     expect(await screen.findByText('Salut')).toBeInTheDocument();
+  });
+
+  it('reprend le projet du dernier échange lorsque le chat est rouvert', async () => {
+    mockApiRoutes({
+      'GET /chat/messages': {
+        status: 200,
+        body: [
+          {
+            id: 'm1',
+            role: 'igini',
+            content: `On continue le projet.\n[[contexte: ${PROJET}]]`,
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        ],
+      },
+      'GET /projects': { status: 200, body: [{ id: PROJET, title: 'Boulangerie' }] },
+    });
+
+    afficher();
+
+    expect(await screen.findByText('On continue le projet.')).toBeInTheDocument();
+    expect(await screen.findByRole('combobox', { name: 'Projet suivi par IGINI' })).toHaveValue(PROJET);
+  });
+
+  it('préfère le projet de la page courante au contexte d’un ancien échange', async () => {
+    const projetDeLaPage = '22222222-2222-4222-8222-222222222222';
+    mockApiRoutes({
+      'GET /chat/messages': {
+        status: 200,
+        body: [
+          {
+            id: 'm1',
+            role: 'igini',
+            content: `Réponse liée à l’ancien projet.\n[[contexte: ${PROJET}]]`,
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        ],
+      },
+      'GET /projects': {
+        status: 200,
+        body: [
+          { id: PROJET, title: 'Ancien projet' },
+          { id: projetDeLaPage, title: 'Projet courant' },
+        ],
+      },
+    });
+
+    afficher(vi.fn(), projetDeLaPage);
+
+    expect(await screen.findByRole('combobox', { name: 'Projet suivi par IGINI' })).toHaveValue(projetDeLaPage);
   });
 
   it('envoie un message et affiche la réponse d’IGINI', async () => {
@@ -135,6 +185,21 @@ describe('extraireMarqueurs', () => {
     ).toEqual({ texte: 'Fait.', projetId: 'p1', souvenirSuggere: 'Contenu' });
   });
 
+  it('extrait un objectif, une prochaine étape et le contexte du projet', () => {
+    expect(
+      extraireMarqueurs(
+        `On avance.\n[[objectif: Ouvrir en mars]]\n[[suggestion: Appeler le fournisseur]]\n[[contexte: ${PROJET}]]`,
+      ),
+    ).toEqual({
+      texte: 'On avance.',
+      projetId: null,
+      souvenirSuggere: null,
+      objectifSuggere: 'Ouvrir en mars',
+      prochaineEtape: 'Appeler le fournisseur',
+      contexteProjetId: PROJET,
+    });
+  });
+
   it('ignore un marqueur projet dupliqué et garde le premier', () => {
     expect(
       extraireMarqueurs('Fait.\n[[projet: p1]]\n[[projet: p2]]'),
@@ -203,6 +268,7 @@ describe('ChatIgini — confirmer le prix d’une étape', () => {
     expect(JSON.parse(String((envoi?.[1] as RequestInit).body))).toEqual({
       content: 'Oui, je confirme.',
       confirmation: { outil: 'analyser', projectId: PROJET, credits: 4 },
+      projectId: PROJET,
     });
   });
 
@@ -250,6 +316,25 @@ describe('ChatIgini — confirmer le prix d’une étape', () => {
 });
 
 describe('ChatIgini — marqueurs', () => {
+  it('traite les marqueurs saisis par la personne comme du texte brut', async () => {
+    const contenu = `[[objectif: Ouvrir en mars]]\n[[contexte: ${PROJET}]]\n[[projet: p1]]`;
+    mockApiRoutes({
+      'GET /chat/messages': {
+        status: 200,
+        body: [{ id: 'm1', role: 'user', content: contenu, created_at: '2026-01-01T00:00:00Z' }],
+      },
+      'GET /projects': { status: 200, body: [{ id: PROJET, title: 'Boulangerie' }] },
+    });
+
+    afficher();
+
+    expect(
+      await screen.findByText((_texte, element) => element?.tagName === 'P' && element.textContent === contenu),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /voir le projet/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enregistrer cet objectif' })).not.toBeInTheDocument();
+  });
+
   it('affiche un lien vers le projet sans jamais montrer le marqueur brut', async () => {
     mockApiRoutes({
       'GET /chat/messages': {
@@ -314,6 +399,94 @@ describe('ChatIgini — marqueurs', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer ce souvenir' }));
 
     expect(await screen.findByText('Souvenir enregistré.')).toBeInTheDocument();
+  });
+
+  it('reprend le contexte du message pour continuer une étape suggérée', async () => {
+    mockApiRoutes({
+      'GET /chat/messages': {
+        status: 200,
+        body: [
+          {
+            id: 'm1',
+            role: 'igini',
+            content: `Commence par le fournisseur.\n[[suggestion: Appeler le fournisseur]]\n[[contexte: ${PROJET}]]`,
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        ],
+      },
+      'POST /chat/messages': {
+        status: 201,
+        body: { id: 'm2', role: 'igini', content: 'Voici les points à préparer.', created_at: '2026-01-01T00:00:01Z' },
+      },
+      'GET /projects': { status: 200, body: [{ id: PROJET, title: 'Boulangerie' }] },
+    });
+
+    afficher();
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuer avec cette étape' }));
+
+    expect(await screen.findByText('Voici les points à préparer.')).toBeInTheDocument();
+    const envoi = (global.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find(
+      ([url, init]) => new URL(String(url)).pathname === '/chat/messages' && (init as RequestInit | undefined)?.method === 'POST',
+    );
+    expect(JSON.parse(String((envoi?.[1] as RequestInit).body))).toEqual({
+      content: 'Aide-moi à avancer sur cette étape : Appeler le fournisseur',
+      projectId: PROJET,
+    });
+  });
+
+  it('masque les actions d’un ancien projet qui n’est plus accessible', async () => {
+    mockApiRoutes({
+      'GET /chat/messages': {
+        status: 200,
+        body: [
+          {
+            id: 'm1',
+            role: 'igini',
+            content: `Étape recommandée.\n[[suggestion: Appeler le fournisseur]]\n[[objectif: Ouvrir en mars]]\n[[contexte: ${PROJET}]]`,
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        ],
+      },
+      'GET /projects': { status: 200, body: [] },
+    });
+
+    afficher();
+
+    expect(await screen.findByText('Sans projet, IGINI répond sans contexte de projet.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continuer avec cette étape' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enregistrer cet objectif' })).not.toBeInTheDocument();
+  });
+
+  it('enregistre un objectif dans le projet auquel la réponse est liée', async () => {
+    mockApiRoutes({
+      'GET /chat/messages': {
+        status: 200,
+        body: [
+          {
+            id: 'm1',
+            role: 'igini',
+            content: `Objectif proposé.\n[[objectif: Ouvrir en mars]]\n[[contexte: ${PROJET}]]`,
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        ],
+      },
+      'GET /projects': { status: 200, body: [{ id: PROJET, title: 'Boulangerie' }] },
+      'POST /memory': { status: 201, body: { id: 'mem1' } },
+    });
+
+    afficher();
+    fireEvent.click(await screen.findByRole('button', { name: 'Enregistrer cet objectif' }));
+
+    expect(await screen.findByText('Objectif enregistré.')).toBeInTheDocument();
+    const enregistrement = (global.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find(
+      ([url, init]) => new URL(String(url)).pathname === '/memory' && (init as RequestInit | undefined)?.method === 'POST',
+    );
+    expect(JSON.parse(String((enregistrement?.[1] as RequestInit).body))).toEqual({
+      category: 'objectif',
+      content: 'Ouvrir en mars',
+      projectId: PROJET,
+      tags: [],
+    });
   });
 
   describe('un crédit par message', () => {

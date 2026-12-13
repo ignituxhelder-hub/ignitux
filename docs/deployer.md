@@ -42,36 +42,32 @@ reste 3001. **[mesuré]**
 
 ---
 
-## Étape 1 — Le domaine *(15 minutes, puis quelques heures d'attente)*
+## Étape 1 — Domaine et adresses actuelles *(fait)*
 
-Prends-le **en premier** : la propagation DNS prend du temps, et deux étapes
-en dépendent.
+Le site public répond sur `https://ignitux.com` (Vercel). L'API répond sur
+`https://ignitux-backend.onrender.com` (Render). La route `/health` de l'API
+et le contrôle CORS depuis `https://ignitux.com` ont été vérifiés.
 
-1. `ignitux.fr` ou `ignitux.com` chez OVH, Gandi ou Cloudflare — 10 à 15 €/an.
-2. Prévois deux sous-domaines :
-   - `app.ignitux.fr` → l'interface
-   - `api.ignitux.fr` → le serveur
-
-**Pourquoi deux et pas un** : l'interface et le serveur sont deux conteneurs.
-Les mettre derrière un seul nom demanderait un reverse proxy à configurer
-et à maintenir — c'est exactement le travail qu'on évite en prenant une PaaS.
+Les anciens exemples `app.ignitux.fr` et `api.ignitux.fr` ne correspondent
+pas à la configuration actuellement publiée : ne les recopier ni dans
+`FRONTEND_URL`, ni dans `NEXT_PUBLIC_API_URL`.
 
 ---
 
-## Étape 2 — Créer les deux applications *(30 minutes)*
+## Étape 2 — Services actuels *(déjà créés)*
 
-Sur la plateforme retenue, **deux applications séparées**, toutes deux
-construites depuis le dépôt Git :
+Les deux services sont reliés au dépôt Git :
 
-| Application | Dossier | Image |
-|---|---|---|
-| `ignitux-api` | `backend/` | `backend/Dockerfile` |
-| `ignitux-app` | `frontend/` | `frontend/Dockerfile` |
+| Application | Plateforme | Dossier | Adresse publique |
+|---|---|---|---|
+| `ignitux-api` | Render | `backend/` | `https://ignitux-backend.onrender.com` |
+| `ignitux-app` | Vercel | `frontend/` | `https://ignitux.com` |
 
-**L'interface a un argument de build obligatoire** :
+Vercel construit Next.js depuis `frontend/`; il n'utilise pas
+`frontend/Dockerfile`. La variable de build obligatoire est :
 
 ```
-NEXT_PUBLIC_API_URL=https://api.ignitux.fr
+NEXT_PUBLIC_API_URL=https://ignitux-backend.onrender.com
 ```
 
 Ce n'est pas une variable d'environnement ordinaire : elle est **gravée dans
@@ -95,7 +91,7 @@ cinq minutes, une panne silencieuse coûte un incident.
 | `DATABASE_URL` | la chaîne du **pooler de session** vers `ignitux_prod` | jamais la base de développement |
 | `JWT_SECRET` | 32 caractères aléatoires, **générés pour l'occasion** | une valeur d'exemple laissée ici est une faille : n'importe qui forge un jeton |
 | `JWT_EXPIRES_IN` | `1d` | |
-| `FRONTEND_URL` | `https://app.ignitux.fr` | c'est l'origine autorisée par CORS. **En `http`, le préflight refuse de démarrer** |
+| `FRONTEND_URL` | `https://ignitux.com` | c'est l'origine autorisée par CORS. **En `http`, le préflight refuse de démarrer** |
 | `TRUST_PROXY` | `1` | sans lui, le limiteur voit l'adresse du proxy et met tout le monde dans le même seau : une personne peut verrouiller tous les comptes |
 | `MAIL_TRANSPORT` | `smtp` ou `log` | **doit être écrit** : par omission, un mot de passe oublié échoue en silence |
 
@@ -132,7 +128,7 @@ modèle laissée en place.
 ## Étape 4 — Les variables de l'interface *(5 minutes)*
 
 Une seule compte, et c'est **l'argument de build** de l'étape 2 :
-`NEXT_PUBLIC_API_URL=https://api.ignitux.fr`.
+`NEXT_PUBLIC_API_URL=https://ignitux-backend.onrender.com`.
 
 L'interface ne lit aucun secret. C'est normal : tout ce qu'elle reçoit part
 dans le navigateur de chaque visiteur.
@@ -151,28 +147,31 @@ Il doit rendre **0 bloquant**. Il vérifie ce que le serveur vérifiera de
 toute façon au démarrage — mais il le dit ici, où corriger coûte une minute,
 plutôt que là-bas, où il faut relire des journaux.
 
-À ce jour il rend **1 bloquant** : `FRONTEND_URL` est encore en `http`, sur
-l'adresse du réseau local. Il disparaîtra dès que le domaine sera en place.
+Il doit rendre **0 bloquant**. Le site et l'API étant déjà publiés, tout
+changement de configuration doit garder `FRONTEND_URL=https://ignitux.com`
+et l'interface doit conserver l'URL de l'API Render ci-dessus.
 
 ---
 
-## Étape 6 — Déployer, dans cet ordre *(30 minutes)*
+## Étape 6 — Publier une version *(30 minutes)*
 
-**Le serveur d'abord, l'interface ensuite.** L'interface grave l'adresse de
-l'API à la construction : si l'API n'existe pas encore, tu construiras contre
-une adresse qui ne répond pas, et il faudra reconstruire.
+Le site et l'API sont déjà reliés au dépôt. Une fusion sur `main` déclenche
+leurs déploiements automatiques. Pour une première installation, ou si les
+services sont recréés, déployer **le serveur d'abord**, puis l'interface :
+Next.js grave l'adresse de l'API à la construction.
 
-1. Déployer `ignitux-api`. Attendre que la plateforme le déclare sain.
+1. Après une fusion autorisée sur `main`, attendre la fin du déploiement de
+   `ignitux-api` sur Render et vérifier son état sain.
 2. Vérifier depuis l'extérieur :
    ```
-   curl https://api.ignitux.fr/health   → 200
-   curl https://api.ignitux.fr/ready    → l'état détaillé, service par service
-   curl https://api.ignitux.fr/docs     → 404
+   curl https://ignitux-backend.onrender.com/health   → 200
+   curl https://ignitux-backend.onrender.com/ready    → l'état détaillé, service par service
+   curl https://ignitux-backend.onrender.com/docs     → 404
    ```
    Le troisième compte autant que les deux premiers : un 200 sur `/docs`
    voudrait dire que `ENABLE_API_DOCS` traîne.
-3. Déployer `ignitux-app` avec son argument de build.
-4. Ouvrir `https://app.ignitux.fr` et **créer un compte**. Si l'inscription
+3. Attendre la fin du déploiement Vercel de `ignitux-app`.
+4. Ouvrir `https://ignitux.com` et **créer un compte**. Si l'inscription
    passe, CORS, la base et le serveur se parlent tous les trois.
 
 ---
@@ -209,7 +208,7 @@ journaux Render.
    écrire dans le salon. Ne la mets ni dans le dépôt ni dans un message.
 4. Dans Render → `ignitux-api` → **Environment** : ajouter
    `ERREURS_WEBHOOK_URL` = l'URL copiée, puis enregistrer (Render redéploie).
-5. Vérifier : `https://api.ignitux.fr/ready` doit indiquer le rapporteur
+5. Vérifier : `https://ignitux-backend.onrender.com/ready` doit indiquer le rapporteur
    comme actif. La première vraie erreur 5xx arrivera dans le salon.
 
 Si l'URL fuite : Paramètres du salon → Intégrations → Webhooks → supprimer
@@ -225,9 +224,9 @@ générique (champs nommés dans `backend/src/observability/rapporteur-erreurs.t
 Les harnais tournent contre n'importe quelle adresse :
 
 ```
-node scripts/traversee-ecrans.mjs --web https://app.ignitux.fr --api https://api.ignitux.fr
-node scripts/parcours-premier-utilisateur.mjs --web https://app.ignitux.fr --api https://api.ignitux.fr
-node scripts/hors-ligne.mjs --web https://app.ignitux.fr --api https://api.ignitux.fr
+node scripts/traversee-ecrans.mjs --web https://ignitux.com --api https://ignitux-backend.onrender.com
+node scripts/parcours-premier-utilisateur.mjs --web https://ignitux.com --api https://ignitux-backend.onrender.com
+node scripts/hors-ligne.mjs --web https://ignitux.com --api https://ignitux-backend.onrender.com
 ```
 
 Le troisième vaut le détour : en `https`, le service worker s'installe enfin
@@ -238,11 +237,11 @@ commande est ce qui le confirmera.
 
 ---
 
-## Ce que je ne ferai pas à ta place
+## Règle de publication
 
-**Déployer.** Le premier déploiement expose le produit à Internet, et c'est ta
-décision. Je peux préparer, vérifier, corriger et relancer les contrôles — dis
-le mot et je le fais.
+Une fusion sur `main` met à jour le site et l'API en production. Il faut une
+demande explicite du fondateur, une CI entièrement verte, puis vérifier les
+deux services et le parcours public après le déploiement.
 
 ---
 

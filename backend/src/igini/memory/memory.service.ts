@@ -22,16 +22,17 @@ export interface MemorySearchFilters {
  * discuté plutôt que caché dans un tri.
  */
 const RECALL_PRIORITY: Record<MemoryCategory, number> = {
-  decision: 0,
+  objectif: 0,
+  decision: 1,
   // Une erreur passe devant l'apprentissage qu'on en a tiré, et c'est
   // délibéré : « j'ai produit 200 pièces invendables » se reconnaît quand la
   // situation se représente, là où « il faut valider le prix avant de
   // produire » se range et s'oublie. Rappeler le fait plutôt que la morale
   // est ce qui évite de refaire.
-  error: 1,
-  learning: 2,
-  fact: 3,
-  preference: 4,
+  error: 2,
+  learning: 3,
+  fact: 4,
+  preference: 5,
 };
 
 /**

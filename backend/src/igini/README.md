@@ -26,7 +26,8 @@ l'avancement. Chacun est volontairement simple et **sans fabrication de données
 de signal réel, le moteur renvoie `null` ou une valeur neutre plutôt qu'un chiffre inventé.
 
 - **Mémoire** (`memory/`) — `POST /memory`, `GET /memory`, `GET /memory/summary`,
-  `POST /memory/:id/link`. Stocke des souvenirs (`decision`, `preference`, `learning`, `fact`)
+  `POST /memory/:id/link`. Stocke des souvenirs (`objectif`, `decision`, `preference`, `learning`,
+  `fact`, `error`)
   liés à un utilisateur et éventuellement à un projet ; `search` fait une recherche texte simple
   (`contains`, insensible à la casse) ; `summarize` agrège du texte de façon déterministe — **il
   n'appelle pas Claude**, ce n'est pas un résumé généré par IA mais une concaténation lisible.

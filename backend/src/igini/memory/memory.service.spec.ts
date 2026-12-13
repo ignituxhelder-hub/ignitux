@@ -218,11 +218,12 @@ describe('MemoryService', () => {
       });
     });
 
-    it('classe les décisions avant les préférences, puis du plus récent au plus ancien', async () => {
+    it('classe les objectifs, les décisions et les faits par priorité puis par date', async () => {
       prisma.projects.findFirst.mockResolvedValue(projet);
       prisma.memories.findMany.mockResolvedValue([
         { category: 'preference', content: 'Ton direct', created_at: new Date('2026-05-01') },
         { category: 'decision', content: 'Décision ancienne', created_at: new Date('2026-01-01') },
+        { category: 'objectif', content: 'Ouverture en mars', created_at: new Date('2025-12-01') },
         { category: 'fact', content: 'Fait', created_at: new Date('2026-06-01') },
         { category: 'decision', content: 'Décision récente', created_at: new Date('2026-04-01') },
       ]);
@@ -230,6 +231,7 @@ describe('MemoryService', () => {
       const recalled = await service.recall('u1', 'p1');
 
       expect(recalled.map((memory) => memory.content)).toEqual([
+        'Ouverture en mars',
         'Décision récente',
         'Décision ancienne',
         'Fait',

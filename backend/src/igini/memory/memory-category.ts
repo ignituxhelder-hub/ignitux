@@ -20,6 +20,7 @@
  * d'erreur ce qu'elle considère peut-être comme un détour.
  */
 export const MEMORY_CATEGORIES = [
+  'objectif',
   'decision',
   'preference',
   'learning',

@@ -27,6 +27,10 @@ export class SendChatMessageDto {
   content: string;
 
   @IsOptional()
+  @IsUUID()
+  projectId?: string;
+
+  @IsOptional()
   @ValidateNested()
   @Type(() => ConfirmationPrixDto)
   confirmation?: ConfirmationPrixDto;

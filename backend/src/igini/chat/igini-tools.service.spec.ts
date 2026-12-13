@@ -15,9 +15,13 @@ const confirme = (outil: 'analyser' | 'construire' | 'financer' | 'developper' |
 
 describe('IginiToolsService', () => {
   let service: IginiToolsService;
-  let prisma: { projects: { findMany: ReturnType<typeof vi.fn> } };
-  let memory: { search: ReturnType<typeof vi.fn> };
+  let prisma: {
+    projects: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
+    tasks: { findMany: ReturnType<typeof vi.fn> };
+  };
+  let memory: { search: ReturnType<typeof vi.fn>; recallAsContext: ReturnType<typeof vi.fn> };
   let projects: {
+    findOneForViewer: ReturnType<typeof vi.fn>;
     analyzeForOwner: ReturnType<typeof vi.fn>;
     createBuildPlanForOwner: ReturnType<typeof vi.fn>;
     createFinancingPlanForOwner: ReturnType<typeof vi.fn>;
@@ -26,9 +30,10 @@ describe('IginiToolsService', () => {
   };
 
   beforeEach(async () => {
-    prisma = { projects: { findMany: vi.fn() } };
-    memory = { search: vi.fn() };
+    prisma = { projects: { findMany: vi.fn(), findFirst: vi.fn() }, tasks: { findMany: vi.fn() } };
+    memory = { search: vi.fn(), recallAsContext: vi.fn() };
     projects = {
+      findOneForViewer: vi.fn(),
       analyzeForOwner: vi.fn(),
       createBuildPlanForOwner: vi.fn(),
       createFinancingPlanForOwner: vi.fn(),
@@ -46,6 +51,48 @@ describe('IginiToolsService', () => {
     }).compile();
 
     service = module.get<IginiToolsService>(IginiToolsService);
+  });
+
+  describe('projectContext', () => {
+    it('assemble le projet, les tâches ouvertes et la mémoire autorisée', async () => {
+      prisma.projects.findFirst.mockResolvedValue({ owner_id: 'u1', collaborators: [] });
+      projects.findOneForViewer.mockResolvedValue({
+        title: 'Boulangerie',
+        sector: 'Alimentation',
+        description: 'Une boulangerie de quartier.',
+      });
+      prisma.tasks.findMany.mockResolvedValue([
+        { title: 'Valider les devis', status: 'pending', due_date: new Date('2026-12-20T00:00:00.000Z') },
+        { title: 'Appeler le fournisseur', status: 'in_progress', due_date: null },
+      ]);
+      memory.recallAsContext.mockResolvedValue('Mémoire IGINI : objectif de lancement au printemps.');
+
+      const contexte = await service.projectContext('u1', 'p1');
+
+      expect(contexte).toContain('- Nom : Boulangerie');
+      expect(contexte).toContain('- Secteur : Alimentation');
+      expect(contexte).toContain('- Description déclarée : Une boulangerie de quartier.');
+      expect(contexte).toContain('- [pending] Valider les devis — échéance 2026-12-20');
+      expect(contexte).toContain('- [in_progress] Appeler le fournisseur');
+      expect(contexte).toContain('Mémoire IGINI : objectif de lancement au printemps.');
+      expect(prisma.tasks.findMany).toHaveBeenCalledWith({
+        where: { project_id: 'p1', status: { not: 'done' } },
+        orderBy: { created_at: 'asc' },
+        take: 8,
+        select: { title: true, status: true, due_date: true },
+      });
+      expect(memory.recallAsContext).toHaveBeenCalledWith('u1', 'p1');
+    });
+
+    it('refuse un projet auquel la personne n’a pas accès avant de lire les tâches ou la mémoire', async () => {
+      prisma.projects.findFirst.mockResolvedValue(null);
+
+      await expect(service.projectContext('u2', 'p1')).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(projects.findOneForViewer).not.toHaveBeenCalled();
+      expect(prisma.tasks.findMany).not.toHaveBeenCalled();
+      expect(memory.recallAsContext).not.toHaveBeenCalled();
+    });
   });
 
   describe('lister_projets', () => {

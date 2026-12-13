@@ -31,7 +31,7 @@ describe('ChatController', () => {
 
     const result = await controller.send(currentUser, { content: 'Salut' });
 
-    expect(chatService.sendMessage).toHaveBeenCalledWith('u1', 'Salut', null);
+    expect(chatService.sendMessage).toHaveBeenCalledWith('u1', 'Salut', null, undefined);
     expect(result).toEqual({ id: 'm2', role: 'igini', content: 'ok' });
   });
 
@@ -40,7 +40,15 @@ describe('ChatController', () => {
 
     await controller.send(currentUser, { content: 'Oui, je confirme.', confirmation });
 
-    expect(chatService.sendMessage).toHaveBeenCalledWith('u1', 'Oui, je confirme.', confirmation);
+    expect(chatService.sendMessage).toHaveBeenCalledWith('u1', 'Oui, je confirme.', confirmation, undefined);
+  });
+
+  it('transmet le projet de contexte sélectionné', async () => {
+    const projectId = '11111111-1111-4111-8111-111111111111';
+
+    await controller.send(currentUser, { content: 'Aide-moi', projectId });
+
+    expect(chatService.sendMessage).toHaveBeenCalledWith('u1', 'Aide-moi', null, projectId);
   });
 
   it('history délègue au service avec la limite fournie', async () => {

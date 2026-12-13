@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { exigerCapacite } from '../../equipe/acces-projet.js';
+import { peutFaire } from '../../equipe/droits-equipe.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ProjectsService } from '../../projects/projects.service.js';
 import { MemoryService } from '../memory/memory.service.js';
@@ -37,6 +39,49 @@ export class IginiToolsService {
     private readonly memory: MemoryService,
     private readonly projects: ProjectsService,
   ) {}
+
+  /**
+   * Contexte factuel du projet choisi pour ce tour. Les permissions sont
+   * relues côté serveur; les tâches et la mémoire ne sont incluses que si le
+   * rôle de la personne autorise leur lecture.
+   */
+  async projectContext(userId: string, projectId: string): Promise<string> {
+    const access = await exigerCapacite(this.prisma, userId, projectId, 'voir_projet');
+    const project = await this.projects.findOneForViewer(userId, projectId);
+    const blocks = [
+      'Projet suivi pour ce tour :',
+      `- Nom : ${project.title}`,
+      ...(project.sector ? [`- Secteur : ${project.sector}`] : []),
+      ...(project.description ? [`- Description déclarée : ${project.description.slice(0, 3000)}`] : []),
+    ];
+
+    if (peutFaire(access.role, 'voir_taches')) {
+      const tasks = await this.prisma.tasks.findMany({
+        where: { project_id: projectId, status: { not: 'done' } },
+        orderBy: { created_at: 'asc' },
+        take: 8,
+        select: { title: true, status: true, due_date: true },
+      });
+      if (tasks.length > 0) {
+        blocks.push(
+          'Tâches encore ouvertes (les tâches terminées ne sont pas incluses) :',
+          ...tasks.map((task) => {
+            const due = task.due_date ? ` — échéance ${task.due_date.toISOString().slice(0, 10)}` : '';
+            return `- [${task.status}] ${task.title}${due}`;
+          }),
+        );
+      } else {
+        blocks.push('Tâches ouvertes : aucune enregistrée.');
+      }
+    }
+
+    if (peutFaire(access.role, 'voir_conformite_memoire')) {
+      const memory = await this.memory.recallAsContext(userId, projectId);
+      if (memory) blocks.push(memory);
+    }
+
+    return blocks.join('\n');
+  }
 
   async execute(
     name: string,

@@ -382,7 +382,7 @@ model memories {
   user       users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
   project_id String?   @db.Uuid
   project    projects? @relation(fields: [project_id], references: [id], onDelete: Cascade)
-  // 'decision' | 'preference' | 'learning' | 'fact' — validé au niveau DTO,
+  // 'objectif' | 'decision' | 'preference' | 'learning' | 'fact' | 'error' — validé au niveau DTO,
   // pas en enum Prisma (convention déjà suivie ailleurs dans ce schéma).
   category   String
   content    String

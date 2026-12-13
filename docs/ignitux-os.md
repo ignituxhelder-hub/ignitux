@@ -26,8 +26,8 @@ applications. Qu'est-ce qu'IGNITUX a déjà de chacun ?**
 | **Système de fichiers / données** | 50 tables, argent en centimes entiers, caisses séparées | Un propriétaire *entreprise*, pas seulement *personne* |
 | **Journal du système** | `automation_runs`, `workflow_events`, `constitution_violations`, `ai_usage_events` | Un **journal d'événements commun** à toutes les applications |
 | **Ordonnanceur** | Rien **[lu]** : ni `@nestjs/schedule`, ni tâche planifiée | Tout — sans lui, IGINI ne peut rien faire de lui-même |
-| **Assistant** | 5 générateurs IGINI, appelés à la demande | Conversation, contexte, proactivité |
-| **Mémoire** | `memories` : 5 catégories, saisies par la personne | `objectif`, portée entreprise, relecture active |
+| **Assistant** | 5 générateurs et un chat IGINI à outils, appelés à la demande | Contexte projet et proactivité |
+| **Mémoire** | `memories` : 6 catégories, dont `objectif`; relue dans le contexte du chat projet | Portée entreprise, cycle de vie étendu |
 | **Applications** | CRM, facturation, comptabilité, banque, financement, investisseurs, communauté, conformité | Un **catalogue**, une activation, un lanceur |
 | **Interfaces** | Web (Next.js), hors ligne fonctionnel | Mobile ; sessions longues |
 
@@ -371,7 +371,7 @@ Elle devient : *IGINI propose des souvenirs, la personne les confirme.*
 | `learning` | « Valider le prix avant de produire » | existe |
 | `decision` | « On ne livre plus hors département » | existe |
 | `error` | « 200 pièces produites, invendables » | existe (manque au sélecteur de l'interface) |
-| `objectif` | « 10 000 € de chiffre d'affaires en mars » | **à créer** |
+| `objectif` | « 10 000 € de chiffre d'affaires en mars » | En place; relu dans le contexte du projet IGINI |
 
 ### Ce qui s'ajoute à la table `memories`
 

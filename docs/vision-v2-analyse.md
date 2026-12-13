@@ -16,7 +16,7 @@ modules du serveur, et des ~25 pages de l'interface.
 |---|---|---|
 | **Identité** | `auth`, `auth-tokens`, `users`, `roles`, `profile` | Compte, session JWT sans état serveur, profil déclaratif |
 | **Cœur produit** | `projects` | Le projet, unité centrale actuelle |
-| **IGINI** (12 sous-modules) | `igini/analysis`, `planning`, `financing`, `development`, `transmission` (5 générateurs), `scoring`, `automation`, `memory`, `usage`, `workflow`, `knowledge`, `claude` | Le moteur d'IA : 5 générateurs séquentiels, chacun appelant Claude une fois, plus des moteurs de support (score, tâches automatiques, mémoire, workflow) |
+| **IGINI** (12 sous-modules) | `igini/analysis`, `planning`, `financing`, `development`, `transmission` (5 générateurs), `scoring`, `automation`, `memory`, `usage`, `workflow`, `knowledge`, `claude` | Le moteur d'IA : 5 générateurs séquentiels et un chat orchestrateur, avec des moteurs de support (score, tâches, mémoire, workflow) |
 | **Gouvernance** | `constitution`, `compliance` | 24 articles constitutionnels (12 `enforced`, 12 `declared`), obligations légales françaises |
 | **Social** | `community`, `marketplace` | Vitrine publique de projets, annuaire mentors/investisseurs |
 | **Business** | `crm`, `billing`, `ledger`, `banking`, `financing`, `investors`, `finance-audit` | CRM, facturation légale, comptabilité en partie double, comptes bancaires déclarés, tours de financement, investisseurs multi-projets |
@@ -91,7 +91,7 @@ Trois éléments de la vision sont **déjà construits** :
 | Point d'entrée | Le projet | IGINI |
 | Navigation | Menu fixe, tout visible | Applications débloquées progressivement |
 | IGINI | 5 générateurs, appelés à la demande, aucun état conversationnel | Assistant permanent, proactif, qui garde le contexte |
-| Mémoire | `memories.category` : 5 valeurs (`decision`, `preference`, `learning`, `fact`, `error`) — l'interface n'en propose que 4, `error` manque au sélecteur. Consultée seulement quand on l'ouvre | 6 types demandés : il ne manque que `objectif`. Relue activement par IGINI avant d'agir |
+| Mémoire | 6 valeurs (`objectif`, `decision`, `preference`, `learning`, `fact`, `error`), dont les objectifs et souvenirs du projet sont inclus dans le contexte du chat IGINI | Portée entreprise, oubli et mémoire long terme étendue |
 | Modules métier | Fixes, toujours listés (CRM, facturation…) | Activables/masquables selon rôle, secteur, pays, progression |
 | Secteurs couverts | Génériques (tout entrepreneur) | + Immobilier, Véhicules, Publicité |
 | Plateformes | Web seul (Next.js) | Web + Android + iOS + Windows |
@@ -165,7 +165,7 @@ table ni un module :
 | e | « App launcher » frontend | Écran d'accueil façon smartphone, remplace le menu fixe |
 | f | Nouvel onboarding multi-étapes | Le flux en 5 étapes du point 3, avant ou en complément de `/journey` actuel |
 | g | IGINI conversationnel | Nouveau module : table de conversation/messages, moteur de contexte qui agrège projets + profil + historique + mémoire |
-| h | Mémoire long terme étendue | Ajouter `objectif` aux 5 catégories existantes (une ligne dans `memory-category.ts`), et surtout lui donner un rôle actif : IGINI la relit avant d'agir, pas seulement quand on la consulte |
+| h | Mémoire long terme étendue | `objectif` est ajouté et relu dans le contexte du projet du chat; la portée entreprise et la gestion du cycle de vie restent à faire |
 | i | Module **Immobilier** — architecture seule | Table de besoins (type de bien, budget, localisation, statut), aucune intégration tierce pour l'instant |
 | j | Module **Véhicules** — architecture seule | Même logique (type, usage, budget) |
 | k | Module **Publicité** — architecture seule | Campagnes, contenu, suivi — sans connexion aux réseaux sociaux pour l'instant |

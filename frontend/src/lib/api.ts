@@ -1098,7 +1098,7 @@ export interface TransmissionPlan {
   created_at: string;
 }
 
-export type MemoryCategory = 'decision' | 'preference' | 'learning' | 'fact' | 'error';
+export type MemoryCategory = 'objectif' | 'decision' | 'preference' | 'learning' | 'fact' | 'error';
 
 export interface Memory {
   id: string;
@@ -1115,6 +1115,8 @@ export interface ChatMessage {
   role: 'user' | 'igini';
   content: string;
   created_at: string;
+  /** Projet utilisé pour cette réponse; absent sur les anciens messages. */
+  project_id?: string | null;
 }
 
 export interface Concept {
@@ -3154,11 +3156,12 @@ export const api = {
     token: string,
     content: string,
     confirmation?: { outil: string; projectId: string; credits: number },
+    projectId?: string,
   ) =>
     request<ChatMessage>('/chat/messages', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(confirmation ? { content, confirmation } : { content }),
+      body: JSON.stringify({ content, ...(projectId ? { projectId } : {}), ...(confirmation ? { confirmation } : {}) }),
     }),
 
   createConcept: (token: string, projectId: string, name: string, description?: string) =>

@@ -914,8 +914,9 @@ export function TasksSection({
   );
 }
 
-const MEMORY_CATEGORIES: MemoryCategory[] = ['decision', 'preference', 'learning', 'fact', 'error'];
+const MEMORY_CATEGORIES: MemoryCategory[] = ['objectif', 'decision', 'preference', 'learning', 'fact', 'error'];
 const CATEGORY_LABELS: Record<MemoryCategory, string> = {
+  objectif: 'Objectif',
   decision: 'Décision',
   preference: 'Préférence',
   learning: 'Apprentissage',
@@ -1026,7 +1027,7 @@ export function MemorySection({ token, projectId, readOnly = false }: ReadOnlySe
     <div className="card" style={{ marginTop: '1.5rem' }}>
       <h2 style={{ marginTop: 0 }}>Mémoire</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        Ce qui est enregistré ici est relu par IGINI avant chaque génération : les décisions
+        Ce qui est enregistré ici est relu par IGINI avant chaque génération : les objectifs et décisions
         d&apos;abord, puis les apprentissages, les faits et les préférences.
       </p>
       {summary && (
@@ -1040,7 +1041,7 @@ export function MemorySection({ token, projectId, readOnly = false }: ReadOnlySe
         <div style={{ marginBottom: '1rem' }}>
           <strong>Ce dont IGINI se souvient en priorité</strong>
           <p className="muted" style={{ margin: '0.25rem 0 0.5rem' }}>
-            Ce qu&apos;IGINI relit avant de générer quoi que ce soit sur ce projet — les décisions
+            Ce qu&apos;IGINI relit avant de générer quoi que ce soit sur ce projet — les objectifs et décisions
             d&apos;abord, le reste ensuite.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>

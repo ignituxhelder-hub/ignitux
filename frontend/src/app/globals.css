@@ -2713,6 +2713,23 @@ th {
   color: var(--text-muted);
 }
 
+.panneau-chat-igini__contexte {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.panneau-chat-igini__contexte select {
+  width: 100%;
+  min-width: 0;
+}
+
+.panneau-chat-igini__contexte small {
+  color: var(--text-muted);
+}
+
 .panneau-chat-igini__messages {
   flex: 1;
   overflow-y: auto;

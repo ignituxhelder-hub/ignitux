@@ -98,7 +98,7 @@ export interface ToolResult {
 export interface ConverseWithToolsRequest {
   systemPrompt: string;
   messages: Array<{ role: 'user' | 'assistant'; content: string }>;
-  /** Attribution du tour de conversation : `usage.projectId` vaut toujours `null`. */
+  /** Attribution du tour : `projectId` vaut null sans projet suivi. */
   usage: AiUsageContext;
   tools: Anthropic.Tool[];
   executeTool: (name: string, input: unknown) => Promise<ToolResult>;

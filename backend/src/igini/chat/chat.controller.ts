@@ -19,7 +19,7 @@ export class ChatController {
   @Post('messages')
   @HttpCode(HttpStatus.CREATED)
   send(@CurrentUser() user: AuthenticatedUser, @Body() dto: SendChatMessageDto) {
-    return this.chatService.sendMessage(user.id, dto.content, dto.confirmation ?? null);
+    return this.chatService.sendMessage(user.id, dto.content, dto.confirmation ?? null, dto.projectId);
   }
 
   @Get('messages')
