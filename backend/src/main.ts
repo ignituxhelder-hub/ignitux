@@ -6,6 +6,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { getEnv } from './config/env.js';
+import { aliasApiV1 } from './config/api-versioning.js';
 import { parseTrustProxy, shouldServeApiDocs } from './config/production-preflight.js';
 import { UnexpectedErrorFilter } from './observability/error.filter.js';
 
@@ -16,6 +17,11 @@ const env = getEnv();
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Les nouveaux clients peuvent demander `/v1/...`; le chemin est ramené
+  // vers le même contrôleur que l'URL historique. L'ancien web continue de
+  // fonctionner pendant la migration des clients.
+  app.use(aliasApiV1);
 
   // Derrière un reverse proxy, `req.ip` vaut l'adresse du proxy tant qu'on
   // ne lui dit pas combien de sauts croire. Le limiteur de débit clé sur

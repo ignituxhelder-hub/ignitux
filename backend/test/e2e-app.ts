@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { aliasApiV1 } from '../src/config/api-versioning.js';
 import { CGU_VERSION_EN_VIGUEUR } from '../src/users/cgu.js';
 import { TurnstileVerificationService } from '../src/users/turnstile-verification.service.js';
 
@@ -31,6 +32,7 @@ export async function startApp(): Promise<INestApplication<Server>> {
     .compile();
 
   const app = moduleRef.createNestApplication<INestApplication<Server>>();
+  app.use(aliasApiV1);
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );

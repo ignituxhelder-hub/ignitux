@@ -34,8 +34,10 @@ plutôt qu'un chiffre inventé).
 ## IGINI
 
 L'IA centrale d'IGNITUX — guide, assistant, analyste et coordinateur. Principe fondateur :
-**l'IA conseille, l'humain décide**. C'est pour ça qu'il n'y a pas de moteur d'automatisation qui
-exécute des tâches tout seul (voir [`decisions.md`](decisions.md#pas-de-moteur-dautomatisation)).
+**l'IA conseille, l'humain décide pour les choix qui engagent la personne, son argent ou un tiers**.
+Le moteur d'automatisation peut gérer certaines tâches de projet déterministes sans confirmation,
+et journalise chaque exécution (voir
+[`decisions.md`](decisions.md#automation-existe-désormais-mais-nappelle-jamais-claude-elle-même-décision-révisée-le-19092026)).
 
 ## One Brain, Multiple Regulations
 

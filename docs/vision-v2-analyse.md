@@ -90,7 +90,7 @@ Trois éléments de la vision sont **déjà construits** :
 |---|---|---|
 | Point d'entrée | Le projet | IGINI |
 | Navigation | Menu fixe, tout visible | Applications débloquées progressivement |
-| IGINI | 5 générateurs, appelés à la demande, aucun état conversationnel | Assistant permanent, proactif, qui garde le contexte |
+| IGINI | 5 générateurs et un chat outillé avec contexte de projet; pas encore d'assistant global ni de suggestions proactives | Assistant permanent, proactif, qui garde le contexte |
 | Mémoire | 6 valeurs (`objectif`, `decision`, `preference`, `learning`, `fact`, `error`), utilisées par le chat IGINI; la personne consulte et oublie ses souvenirs depuis son profil | Portée entreprise, expiration et remplacement des souvenirs |
 | Modules métier | Fixes, toujours listés (CRM, facturation…) | Activables/masquables selon rôle, secteur, pays, progression |
 | Secteurs couverts | Génériques (tout entrepreneur) | + Immobilier, Véhicules, Publicité |
@@ -208,6 +208,38 @@ de l'argent ou des données).
 | 5b — Application des stores (React Native), si nécessaire | +12-16 semaines |
 | **Total avec PWA** | **≈ 4-5 mois** |
 | **Total avec application des stores** | **≈ 7-9 mois** |
+
+## État d'avancement vérifié — 13 décembre 2026
+
+Cette mise à jour remplace les estimations de départ quand elles ne
+correspondent plus au dépôt actuel :
+
+- **Fondations et catalogue** : catalogue d'applications, moteur
+  d'activation, choix du bureau par compte et `GET /me/applications` sont
+  en place. Toutes les routes API sont également accessibles sous `/v1/`;
+  les anciens chemins restent actifs pour garder les clients existants
+  compatibles.
+- **Lanceur web et installation PWA** : en place. L'onboarding guidé en
+  cinq étapes reste à construire; l'inscription conduit actuellement au
+  choix des rôles puis au premier projet.
+- **IGINI** : le chat Assistant Pro comprend le contexte d'un projet et
+  ses actions; la personne peut consulter et oublier les souvenirs depuis
+  son profil. Il reste à rendre l'assistant accessible globalement, à
+  étendre la portée de la mémoire à l'entreprise et à proposer des suivis
+  proactifs.
+- **Sessions** : les routes serveur de renouvellement et de déconnexion
+  existent. Le navigateur n'utilise pas encore le renouvellement
+  automatiquement; son jeton d'accès garde donc sa durée actuelle.
+- **Toujours structurants** : les entreprises et leurs membres n'existent
+  pas encore comme propriétaires des données. Cette migration touche les
+  autorisations, les factures et la comptabilité; elle doit rester un
+  chantier distinct avec contrôles d'écart avant tout changement de
+  propriétaire.
+
+La prochaine étape produit à faible risque est l'onboarding guidé. Le
+modèle entreprise reste la priorité architecturale, mais demande une
+conception de migration et des vérifications spécifiques aux données
+financières.
 
 Ce sont des ordres de grandeur, pas des engagements — chaque phase peut
 se découper davantage si besoin de jalons plus courts.

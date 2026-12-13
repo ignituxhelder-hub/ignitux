@@ -264,9 +264,15 @@ de la bêta actuelle. Le plan est dans [`ignitux-os.md`](ignitux-os.md).
   avec son propre défilement de pages ; le bureau ne garde que Mes
   projets, Profil, le dossier et « Organiser mon bureau »
   (`frontend/src/app/accueil/page.tsx`).
-- **À faire par toi : `prisma db push` sur la base de production** (ajout
-  d'une table, rien de supprimé — vérifier le diff avant). La base de
-  test e2e (`ignitux_test`) attend le même ajout.
+- La table `user_applications` est en production : la route de disponibilité
+  confirme que le schéma déployé correspond aux 90 modèles et leurs colonnes.
 
-**Suite, dans l'ordre :** jetons de rafraîchissement, préfixe `/v1`,
-migration organisations et adhésions, IGINI conversationnel.
+**État vérifié le 13/12/2026 :** les routes de renouvellement de session,
+le préfixe d'API `/v1`, le catalogue et le lanceur sont en place. Le chat
+Assistant Pro fonctionne avec le contexte du projet; la personne peut
+consulter et oublier ses souvenirs depuis son profil.
+
+**Suite, dans l'ordre :** onboarding guidé en cinq étapes; assistant IGINI
+global et suggestions proactives; portée entreprise et cycle de vie de la
+mémoire; entreprises et adhésions avec migration contrôlée des données
+financières; client mobile selon les besoins des testeurs.

@@ -1,7 +1,9 @@
 # État du projet
 
-Dernière vérification : 20/09/2026. Mis à jour à chaque changement notable — pas reconstruit de
-mémoire, toujours en relançant les vérifications ci-dessous.
+Dernière vérification complète des chiffres : 20/09/2026. Vérification partielle de production :
+13/12/2026 — le site et l'API répondent; `/ready` confirme la base, les 90 modèles, SMTP, les
+générateurs IA et le collecteur d'erreurs. Le contrôle visuel dans un navigateur réel et les
+comptages détaillés ci-dessous restent à refaire.
 
 ## Comment vérifier ces chiffres soi-même
 
@@ -24,8 +26,8 @@ frontend**, lint et type-check propres des deux côtés. **146 routes HTTP**, **
 
 | Base | Usage |
 |---|---|
-| `postgres` | développement, et pour l'instant le déploiement de test |
-| `ignitux_prod` | vraies personnes — vierge de toute donnée de développement |
+| `postgres` | développement |
+| `ignitux_prod` | production — isolée des bases de développement et de test |
 | `ignitux_test` | tests de bout en bout, qui refusent de tourner ailleurs |
 
 Même instance Supabase, donc données isolées mais pas infrastructure. Voir `docs/decisions.md`.
@@ -33,9 +35,9 @@ Même instance Supabase, donc données isolées mais pas infrastructure. Voir `d
 ## Complet et testé
 
 - **Comptes** — inscription/connexion JWT, bcrypt, rate-limiting, réinitialisation de mot de passe,
-  vérification d'email, changement de mot de passe. **Limite** : `MailService` journalise au lieu
-  d'envoyer, tant qu'aucun fournisseur n'est choisi — donc les deux premiers flux ne peuvent pas
-  atteindre un utilisateur réel.
+  vérification d'email, changement de mot de passe. `MailService` prend en charge SMTP; le contrôle
+  de production du 13/12 confirme que le transport répond. En environnement local, le mode `log`
+  reste le défaut si aucun transport n'est configuré.
 - **Données personnelles (RGPD)** — export complet au format JSON, aperçu de suppression, et
   suppression de compte exigeant le mot de passe. L'export dit aussi ce qu'il ne contient pas. Un
   test lit `schema.prisma` et échoue si une table n'est pas classée : l'export ne peut pas se
@@ -79,16 +81,17 @@ Même instance Supabase, donc données isolées mais pas infrastructure. Voir `d
   mot-clé reste une heuristique, pas une extraction sémantique.
 - **Vérification d'email** — un compte non vérifié reste pleinement utilisable. Choix délibéré
   tant que la décision produit n'est pas prise.
-- **Les 5 générateurs IGINI** — code complet, et vérifiés en pipeline réel le 19/09/2026. Ils sont
-  **actuellement éteints** faute de décision sur le budget.
+- **Les 5 générateurs IGINI** — code complet, vérifiés en pipeline réel le 19/09/2026; actifs en
+  production lors du contrôle `/ready` du 13/12/2026. Le budget réel d'utilisation reste à suivre.
 
 ## Bloqué (décision ou ressource externe nécessaire)
 
 Chacun de ces points attend une réponse précise — la question exacte est dans `ESTIMATION.md`.
 
-- **Fournisseur d'email** — lequel ? Le branchement ne touche qu'une classe.
-- **Budget et modèle IA** — quel plafond, sur quel modèle ? Rallumer est une variable
-  d'environnement. `claude-opus-5` est le plus cher de la gamme.
+- **Fournisseur d'email** — SMTP fonctionne en production; documenter le fournisseur et son
+  titulaire reste à faire.
+- **Budget et modèle IA** — le plafond et le modèle par offre doivent être confirmés sur les mesures
+  d'utilisation réelles de la production.
 - **Les Gardiens (article 17)** — qui est Gardien, et que peut-il empêcher ? Sans réponse à la
   seconde question, le rôle n'a pas de traduction en code.
 - **Montage juridique du 51/49** — contrat généré par Ignitux, ou modèle rédigé ailleurs ?
@@ -109,5 +112,4 @@ cela que sert la session avec les deux testeurs.
 - **Scores fabriqués** — un score renvoie `null` plutôt qu'un chiffre inventé sans donnée réelle.
 - **Service worker** — voir « Partiel » ci-dessus : c'est une limite de vérification, pas un
   désintérêt.
-- **Hébergement public** — le déploiement de test est en réseau local, ce qui suffit pour des
-  testeurs sur le même WiFi et n'expose pas la base sur Internet.
+- **Déploiement mobile natif** — non commencé; la PWA web est en ligne et installable.
