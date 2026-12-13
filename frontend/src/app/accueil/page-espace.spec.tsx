@@ -44,6 +44,7 @@ function afficher(chezAlice: boolean) {
   if (chezAlice) window.localStorage.setItem('ignitux.espace', JSON.stringify({ userId: 'u1', espace: ALICE }));
   mockApiRoutes({
     'GET /me/applications': { status: 200, body: LANCEUR },
+    'GET /chat/briefing': { status: 200, body: null },
     'GET /roles/moi': {
       status: 200,
       body: { roles: ['entrepreneur'], activeRole: 'entrepreneur', suggestions: [], catalogue: [] },
